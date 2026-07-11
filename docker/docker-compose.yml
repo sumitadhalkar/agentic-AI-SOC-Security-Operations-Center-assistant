@@ -1,0 +1,56 @@
+# File: docker/docker-compose.yml
+# Purpose: Local/dev orchestration for the whole platform - Postgres,
+# the FastAPI backend, and the nginx-served React frontend. Copy
+# ../.env.example to ../.env before running (defaults work out of the box
+# in mock mode - no API keys required).
+#
+# Usage (from the docker/ directory):
+#   docker compose up --build
+#   Frontend: http://localhost:5173   Backend: http://localhost:8000/docs
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: soc_user
+      POSTGRES_PASSWORD: soc_password
+      POSTGRES_DB: techcorp_soc
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U soc_user -d techcorp_soc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://soc_user:soc_password@postgres:5432/techcorp_soc
+    volumes:
+      - chroma_data:/app/chroma_data
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  chroma_data:

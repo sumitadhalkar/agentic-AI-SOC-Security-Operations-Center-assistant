@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+build/
+.chroma/
+backend/chroma_data/
+*.log
+.DS_Store
+.vscode/
+.idea/
+.env.example

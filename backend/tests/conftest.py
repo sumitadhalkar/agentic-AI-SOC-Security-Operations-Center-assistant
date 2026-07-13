@@ -20,7 +20,7 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-not-for-production-use"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.database.init_db import _SEED_ADMIN_EMAIL, _SEED_ADMIN_PASSWORD  # noqa: E402
+from app.database.init_db import _SEED_ANALYST_EMAIL, _SEED_ANALYST_PASSWORD  # noqa: E402
 from app.database.session import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -41,14 +41,14 @@ def db_session():
 
 
 @pytest.fixture()
-def admin_token(client) -> str:
+def analyst_token(client) -> str:
     response = client.post(
-        "/api/v1/auth/login", json={"email": _SEED_ADMIN_EMAIL, "password": _SEED_ADMIN_PASSWORD}
+        "/api/v1/auth/login", json={"email": _SEED_ANALYST_EMAIL, "password": _SEED_ANALYST_PASSWORD}
     )
     assert response.status_code == 200, response.text
     return response.json()["access_token"]
 
 
 @pytest.fixture()
-def auth_headers(admin_token: str) -> dict:
-    return {"Authorization": f"Bearer {admin_token}"}
+def auth_headers(analyst_token: str) -> dict:
+    return {"Authorization": f"Bearer {analyst_token}"}

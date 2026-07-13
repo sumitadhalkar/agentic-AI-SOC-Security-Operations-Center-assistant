@@ -89,7 +89,7 @@ docker compose up --build
 
 - Frontend: http://localhost:5173
 - Backend API docs (Swagger UI): http://localhost:8000/docs
-- Default seeded login: `admin@techcorp.local` / `ChangeMe123!`
+- Default seeded login: `analyst@techcorp.local` / `ChangeMe123!`
 
 ## Quickstart (manual, without Docker)
 
@@ -119,16 +119,21 @@ npm run dev        # http://localhost:5173, proxies /api to localhost:8000
 
 ## Default accounts & roles
 
-The backend seeds one admin account on first startup:
+The backend seeds one **analyst**-role account on first startup — enough
+privilege to triage, investigate, and approve/reject proposed actions, but
+not enough to manage users or settings. This is deliberate: a fresh
+checkout shouldn't hand out full admin for free.
 
 | Email | Password | Role |
 |---|---|---|
-| `admin@techcorp.local` | `ChangeMe123!` | admin |
+| `analyst@techcorp.local` | `ChangeMe123!` | analyst |
 
 Change this password (or deactivate/replace the account) immediately in
-any environment beyond local development. Additional users (analyst /
-viewer roles) are created from the in-app User Management page, which is
-restricted to the `admin` role.
+any environment beyond local development. An `admin` account (needed for
+the User Management page) is not seeded automatically — create one
+deliberately, e.g. via a one-off Python shell using
+`app.auth.password.hash_password` and `app.models.user.User(role=UserRole.ADMIN)`,
+or promote the seeded analyst by editing their `role` directly in the DB.
 
 | Role | Can do |
 |---|---|

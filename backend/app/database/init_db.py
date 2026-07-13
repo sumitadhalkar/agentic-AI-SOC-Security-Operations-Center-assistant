@@ -1,9 +1,12 @@
 """
 File: app/database/init_db.py
-Purpose: Creates all tables (idempotent) and seeds a default admin account
+Purpose: Creates all tables (idempotent) and seeds a default analyst account
 so the platform is usable immediately after `docker compose up` without a
-manual bootstrap step. Change the seeded password immediately in any
-non-local environment.
+manual bootstrap step. Seeded as ANALYST rather than ADMIN so the
+out-of-the-box account can triage/investigate/approve but cannot manage
+users or settings - a full admin account is something an operator should
+create deliberately, not get for free from a fresh checkout. Change the
+seeded password immediately in any non-local environment.
 """
 from app.auth.password import hash_password
 from app.core.logging_config import get_logger
@@ -13,8 +16,8 @@ from app.models.user import User, UserRole
 
 logger = get_logger(__name__)
 
-_SEED_ADMIN_EMAIL = "admin@techcorp.local"
-_SEED_ADMIN_PASSWORD = "ChangeMe123!"
+_SEED_ANALYST_EMAIL = "analyst@techcorp.local"
+_SEED_ANALYST_PASSWORD = "ChangeMe123!"
 
 
 def create_all_tables() -> None:
@@ -24,22 +27,22 @@ def create_all_tables() -> None:
     logger.info("Database tables ensured (create_all).")
 
 
-def seed_default_admin() -> None:
+def seed_default_analyst() -> None:
     db = SessionLocal()
     try:
-        if db.query(User).filter(User.email == _SEED_ADMIN_EMAIL).first():
+        if db.query(User).filter(User.email == _SEED_ANALYST_EMAIL).first():
             return
-        admin = User(
-            email=_SEED_ADMIN_EMAIL,
-            full_name="TechCorp SOC Admin",
-            hashed_password=hash_password(_SEED_ADMIN_PASSWORD),
-            role=UserRole.ADMIN,
+        analyst = User(
+            email=_SEED_ANALYST_EMAIL,
+            full_name="TechCorp SOC Analyst",
+            hashed_password=hash_password(_SEED_ANALYST_PASSWORD),
+            role=UserRole.ANALYST,
         )
-        db.add(admin)
+        db.add(analyst)
         db.commit()
         logger.warning(
-            "Seeded default admin account %s with password '%s' - change this immediately "
-            "outside of local development.", _SEED_ADMIN_EMAIL, _SEED_ADMIN_PASSWORD,
+            "Seeded default analyst account %s with password '%s' - change this immediately "
+            "outside of local development.", _SEED_ANALYST_EMAIL, _SEED_ANALYST_PASSWORD,
         )
     finally:
         db.close()
@@ -47,4 +50,4 @@ def seed_default_admin() -> None:
 
 def init_db() -> None:
     create_all_tables()
-    seed_default_admin()
+    seed_default_analyst()

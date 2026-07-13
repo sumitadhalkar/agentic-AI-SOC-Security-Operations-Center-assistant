@@ -9,7 +9,7 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
   const { user, login } = useAuth();
-  const [email, setEmail] = useState("admin@techcorp.local");
+  const [email, setEmail] = useState("analyst@techcorp.local");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +68,7 @@ export default function Login() {
         </button>
 
         <p className="mt-4 text-[11px] text-slate-600 text-center">
-          Default seeded admin: admin@techcorp.local / ChangeMe123! (change in any non-local environment)
+          Default seeded analyst: analyst@techcorp.local / ChangeMe123! (change in any non-local environment)
         </p>
       </form>
     </div>
